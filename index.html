@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="ChromaSync — Fuse two personal color palettes into a shared harmonic spectrum, live generative artwork, and clean design tokens." />
+  <title>Palette Blend Studio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="ambient-bg" aria-hidden="true">
+    <div class="ambient-orb orb-1"></div>
+    <div class="ambient-orb orb-2"></div>
+  </div>
+
+  <header class="navbar">
+    <div class="logo">
+      <span class="logo-mark" aria-hidden="true">
+        <span class="mark-a"></span>
+        <span class="mark-b"></span>
+      </span>
+      <h1>Palette Blend</h1>
+    </div>
+
+    <div class="nav-controls">
+      <div class="segmented" role="group" aria-label="Color presets">
+        <button class="seg-btn active" data-preset="cyber" type="button">Cyber</button>
+        <button class="seg-btn" data-preset="nature" type="button">Matcha</button>
+        <button class="seg-btn" data-preset="royal" type="button">Velvet</button>
+        <button class="seg-btn" data-preset="tokyo" type="button">Sakura</button>
+      </div>
+
+      <div class="nav-actions">
+        <button class="ghost-btn" id="swapBtn" type="button" title="Swap Palette A and B">Swap</button>
+        <button class="ghost-btn" id="randomBtn" type="button" title="Generate two random palettes">Randomize</button>
+        <button class="ghost-btn accent" id="shareBtn" type="button" title="Copy shareable link">Share</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <h2>Two Palettes. One Spectrum.</h2>
+      <p>Select three colors each to synthesize a balanced palette, generative canvas art, and ready-to-use design tokens.</p>
+    </section>
+
+    <section class="studio-grid" aria-label="Palette Inputs and Blend Controls">
+      <!-- Palette A -->
+      <article class="panel person-card" id="cardA">
+        <div class="card-header">
+          <input type="text" id="nameA" value="Utkarsh" class="name-input" maxlength="24" aria-label="Palette A name" />
+          <button class="text-action" id="shuffleABtn" type="button">Shuffle</button>
+        </div>
+        <div class="pickers-row">
+          <div class="color-slot">
+            <label class="color-well" for="a1" id="well-a1">
+              <input type="color" id="a1" value="#FF2A85" aria-label="Palette A Primary Color" />
+            </label>
+            <input type="text" class="hex-input" id="hex-a1" value="#FF2A85" maxlength="7" spellcheck="false" aria-label="Palette A Primary Hex" />
+          </div>
+          <div class="color-slot">
+            <label class="color-well" for="a2" id="well-a2">
+              <input type="color" id="a2" value="#7928CA" aria-label="Palette A Secondary Color" />
+            </label>
+            <input type="text" class="hex-input" id="hex-a2" value="#7928CA" maxlength="7" spellcheck="false" aria-label="Palette A Secondary Hex" />
+          </div>
+          <div class="color-slot">
+            <label class="color-well" for="a3" id="well-a3">
+              <input type="color" id="a3" value="#FF8A00" aria-label="Palette A Accent Color" />
+            </label>
+            <input type="text" class="hex-input" id="hex-a3" value="#FF8A00" maxlength="7" spellcheck="false" aria-label="Palette A Accent Hex" />
+          </div>
+        </div>
+      </article>
+
+      <!-- Center Mixer -->
+      <article class="panel mixer-card" aria-label="Blend Controls">
+        <div class="harmony-ring-wrap">
+          <svg class="harmony-svg" viewBox="0 0 120 120" aria-hidden="true">
+            <defs>
+              <linearGradient id="ringGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" id="ringStop1" stop-color="#FF2A85" />
+                <stop offset="50%" id="ringStop2" stop-color="#808FAA" />
+                <stop offset="100%" id="ringStop3" stop-color="#00F5D4" />
+              </linearGradient>
+            </defs>
+            <circle class="ring-track" cx="60" cy="60" r="52" />
+            <circle class="ring-progress" id="harmonyArc" cx="60" cy="60" r="52" stroke="url(#ringGrad)" />
+          </svg>
+          <div class="harmony-center">
+            <span id="harmonyScore">94%</span>
+            <small>Harmony</small>
+          </div>
+        </div>
+
+        <p class="vibe-label" id="vibeName">Neon Nebula Fusion</p>
+
+        <div class="slider-group">
+          <div class="slider-label">
+            <span>A</span>
+            <button type="button" class="ratio-reset" id="ratioText" title="Click to reset to 50 / 50">50 / 50</button>
+            <span>B</span>
+          </div>
+          <input type="range" id="mixRatio" min="10" max="90" value="50" aria-label="Blend ratio between Palette A and B" />
+        </div>
+
+        <div class="segmented compact" role="group" aria-label="Color mixing space">
+          <button type="button" class="seg-btn active" data-mode="oklab">OKLab</button>
+          <button type="button" class="seg-btn" data-mode="hsl">HSL</button>
+          <button type="button" class="seg-btn" data-mode="rgb">RGB</button>
+        </div>
+      </article>
+
+      <!-- Palette B -->
+      <article class="panel person-card" id="cardB">
+        <div class="card-header">
+          <input type="text" id="nameB" value="Partner" class="name-input" maxlength="24" aria-label="Palette B name" />
+          <button class="text-action" id="shuffleBBtn" type="button">Shuffle</button>
+        </div>
+        <div class="pickers-row">
+          <div class="color-slot">
+            <label class="color-well" for="b1" id="well-b1">
+              <input type="color" id="b1" value="#00F5D4" aria-label="Palette B Primary Color" />
+            </label>
+            <input type="text" class="hex-input" id="hex-b1" value="#00F5D4" maxlength="7" spellcheck="false" aria-label="Palette B Primary Hex" />
+          </div>
+          <div class="color-slot">
+            <label class="color-well" for="b2" id="well-b2">
+              <input type="color" id="b2" value="#00BBF9" aria-label="Palette B Secondary Color" />
+            </label>
+            <input type="text" class="hex-input" id="hex-b2" value="#00BBF9" maxlength="7" spellcheck="false" aria-label="Palette B Secondary Hex" />
+          </div>
+          <div class="color-slot">
+            <label class="color-well" for="b3" id="well-b3">
+              <input type="color" id="b3" value="#3A0CA3" aria-label="Palette B Accent Color" />
+            </label>
+            <input type="text" class="hex-input" id="hex-b3" value="#3A0CA3" maxlength="7" spellcheck="false" aria-label="Palette B Accent Hex" />
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <!-- Spectrum Output -->
+    <section class="panel spectrum-section" aria-label="Blended Spectrum">
+      <div class="section-head">
+        <div>
+          <h3>Blended Spectrum</h3>
+          <p class="subtext">Click any swatch to copy</p>
+        </div>
+        <div class="head-controls">
+          <div class="segmented compact" role="group" aria-label="Color value format">
+            <button type="button" class="seg-btn active" data-fmt="hex">HEX</button>
+            <button type="button" class="seg-btn" data-fmt="rgb">RGB</button>
+            <button type="button" class="seg-btn" data-fmt="hsl">HSL</button>
+          </div>
+          <button type="button" class="ghost-btn" id="copyAllSwatchesBtn">Copy All</button>
+        </div>
+      </div>
+
+      <div class="swatch-grid" id="swatchGrid"></div>
+    </section>
+
+    <!-- Bottom Studio -->
+    <section class="bottom-grid">
+      <article class="panel art-card">
+        <div class="section-head">
+          <div>
+            <h3>Generative Canvas</h3>
+            <p class="subtext">Live synthesis &bull; 1600&times;900 PNG</p>
+          </div>
+          <div class="head-controls">
+            <select id="artStyle" class="clean-select" aria-label="Artwork style">
+              <optgroup label="Fluid &amp; Organic">
+                <option value="mesh">Liquid Mesh</option>
+                <option value="aurora">Silk Aurora</option>
+                <option value="ribbons">Silk Ribbons</option>
+                <option value="silk">Metallic Silk</option>
+                <option value="velvet">Velvet Folds</option>
+                <option value="plasma">Liquid Plasma</option>
+                <option value="waves">Harmonic Waves</option>
+                <option value="dune">Sand Dunes</option>
+                <option value="zen">Zen Ripple</option>
+              </optgroup>
+              <optgroup label="Light &amp; Cosmic">
+                <option value="nebula">Cosmic Nebula</option>
+                <option value="eclipse">Solar Eclipse</option>
+                <option value="rings">Orbital Halo</option>
+                <option value="prism">Glass Prism</option>
+                <option value="beams">Laser Beams</option>
+                <option value="spotlight">Dual Spotlight</option>
+                <option value="constellation">Constellation</option>
+                <option value="matrix">Light Rain</option>
+                <option value="particles">Velvet Bokeh</option>
+                <option value="horizon">Synth Horizon</option>
+              </optgroup>
+              <optgroup label="Geometric &amp; Kinetic">
+                <option value="mosaic">Bauhaus Grid</option>
+                <option value="checkers">Kinetic Tiles</option>
+                <option value="topo">Contour Lines</option>
+                <option value="kaleido">Kaleido Bloom</option>
+                <option value="spiral">Golden Spiral</option>
+                <option value="origami">Glass Origami</option>
+                <option value="cells">Glass Bubbles</option>
+                <option value="chevron">Kinetic Chevrons</option>
+                <option value="warp">Portal Tunnel</option>
+              </optgroup>
+            </select>
+            <button class="icon-btn" id="toggleAnimBtn" type="button" title="Pause or resume animation" aria-label="Pause animation">
+              <svg id="pauseIcon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>
+              <svg id="playIcon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" hidden><polygon points="6 3 20 12 6 21 6 3"/></svg>
+            </button>
+            <button class="icon-btn active" id="toggleWatermarkBtn" type="button" title="Toggle subtle signature" aria-label="Toggle signature">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg>
+            </button>
+            <button class="ghost-btn icon-text-btn" id="openMobileModalBtn" type="button" title="Preview and download mobile wallpaper">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="2" width="14" height="20" rx="2" ry="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
+              <span>Mobile</span>
+            </button>
+            <button class="solid-btn" id="downloadArtBtn" type="button">Export PNG</button>
+          </div>
+        </div>
+
+        <div class="canvas-wrapper">
+          <canvas id="artCanvas" width="1600" height="900"></canvas>
+        </div>
+      </article>
+
+      <article class="panel css-card">
+        <div class="section-head">
+          <div>
+            <h3>Design Tokens</h3>
+            <p class="subtext">Ready for production</p>
+          </div>
+          <div class="head-controls">
+            <div class="segmented compact" role="tablist" aria-label="Export format">
+              <button type="button" class="seg-btn active" data-export="css" role="tab" aria-selected="true">CSS</button>
+              <button type="button" class="seg-btn" data-export="tailwind" role="tab" aria-selected="false">Tailwind</button>
+              <button type="button" class="seg-btn" data-export="json" role="tab" aria-selected="false">JSON</button>
+              <button type="button" class="seg-btn" data-export="scss" role="tab" aria-selected="false">SCSS</button>
+            </div>
+            <button class="ghost-btn" id="copyCssBtn" type="button">Copy</button>
+          </div>
+        </div>
+
+        <pre class="code-box"><code id="cssCodeBlock"></code></pre>
+
+        <div class="live-preview-card" id="livePreviewCard">
+          <div class="preview-meta">
+            <span>Theme Preview</span>
+            <span id="previewContrast">AA &middot; 4.5:1</span>
+          </div>
+          <h4>Shared Surface Card</h4>
+          <p>Live preview using your blended primary and highlight tokens.</p>
+          <button class="preview-btn" id="previewActionBtn" type="button">Next Canvas Style &rarr;</button>
+        </div>
+      </article>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-brand">
+      <span class="footer-label">Team</span>
+      <strong>PrismForge</strong>
+    </div>
+    <div class="footer-members">
+      <span class="footer-label">Members</span>
+      <span>Utkarsh &amp; Keshav Rana</span>
+    </div>
+  </footer>
+
+  <div class="modal-backdrop" id="wallpaperModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle" hidden>
+    <div class="modal-window">
+      <div class="modal-header">
+        <div>
+          <h3 id="modalTitle">Wallpaper Studio</h3>
+          <p class="subtext">Native portrait &amp; device export</p>
+        </div>
+        <button class="icon-btn" id="closeModalBtn" type="button" aria-label="Close wallpaper window">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+
+      <div class="modal-body">
+        <div class="device-stage">
+          <div class="device-mockup shell-iphone" id="deviceMockup">
+            <div class="device-frame is-phone" id="devicePreviewFrame">
+              <div class="device-sensor" aria-hidden="true"></div>
+              <canvas id="mobilePreviewCanvas" width="540" height="1170"></canvas>
+              <div class="lock-overlay" id="lockOverlay" aria-hidden="true">
+                <span class="lock-date" id="lockDate">Tuesday, Dec 1</span>
+                <span class="lock-time" id="lockTime">11:48</span>
+                <div class="lock-bar"></div>
+              </div>
+            </div>
+            <div class="device-base" aria-hidden="true"></div>
+          </div>
+          <div class="device-caption">
+            <strong id="deviceModelName">iPhone 16 Pro Max</strong>
+            <span id="deviceModelRes">1320 &times; 2868</span>
+          </div>
+        </div>
+
+        <div class="modal-controls">
+          <div class="control-block">
+            <div class="row-between">
+              <span class="control-label">Device &amp; Resolution</span>
+              <div class="segmented compact" role="tablist" aria-label="Device category">
+                <button type="button" class="seg-btn active" data-devcat="phones" role="tab" aria-selected="true">Phones</button>
+                <button type="button" class="seg-btn" data-devcat="tablets" role="tab" aria-selected="false">Tablets</button>
+                <button type="button" class="seg-btn" data-devcat="desktop" role="tab" aria-selected="false">Desktop</button>
+                <button type="button" class="seg-btn" data-devcat="custom" role="tab" aria-selected="false">Custom</button>
+              </div>
+            </div>
+
+            <div class="res-grid" id="resGrid" role="group" aria-label="Wallpaper resolution presets"></div>
+
+            <div class="custom-res-box" id="customResBox" hidden>
+              <div class="custom-inputs">
+                <label class="dim-field">
+                  <span>Width</span>
+                  <input type="number" id="customW" min="320" max="5120" value="1290" />
+                </label>
+                <button type="button" class="icon-btn swap-dim-btn" id="swapDimBtn" title="Swap width and height" aria-label="Swap dimensions">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m16 3 4 4-4 4"/><path d="M20 7H4"/><path d="m8 21-4-4 4-4"/><path d="M4 17h16"/></svg>
+                </button>
+                <label class="dim-field">
+                  <span>Height</span>
+                  <input type="number" id="customH" min="320" max="5120" value="2796" />
+                </label>
+              </div>
+              <p class="custom-hint">320 – 5120 px &bull; Renders natively at exact aspect ratio</p>
+            </div>
+          </div>
+
+          <div class="control-block">
+            <span class="control-label">Options</span>
+            <label class="toggle-row">
+              <span>Lock screen preview</span>
+              <input type="checkbox" id="lockPreviewToggle" checked />
+              <span class="toggle-track" aria-hidden="true"></span>
+            </label>
+            <label class="toggle-row">
+              <span>Include subtle signature</span>
+              <input type="checkbox" id="modalWatermarkToggle" checked />
+              <span class="toggle-track" aria-hidden="true"></span>
+            </label>
+          </div>
+
+          <div class="control-block row-between">
+            <span class="control-label">Format</span>
+            <div class="segmented compact" role="group" aria-label="Image format">
+              <button type="button" class="seg-btn active" data-imgfmt="png">PNG</button>
+              <button type="button" class="seg-btn" data-imgfmt="jpeg">JPEG</button>
+            </div>
+          </div>
+
+          <button class="solid-btn download-full" id="downloadMobileBtn" type="button">
+            Download 1290 &times; 2796 PNG
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="copyToast" class="toast" role="status" aria-live="polite">
+    <span id="toastText">Copied</span>
+  </div>
+
+  <script defer src="app.js"></script>
+</body>
+</html>
